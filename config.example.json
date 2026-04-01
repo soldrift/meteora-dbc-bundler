@@ -1,0 +1,24 @@
+{
+  "launchMode": "two_step_first_buy",
+  "rpcUrl": "https://api.devnet.solana.com",
+  "commitment": "confirmed",
+  "quoteMint": "So11111111111111111111111111111111111111112",
+  "token": {
+    "name": "MyToken",
+    "symbol": "MTK",
+    "uri": "https://example.com/metadata.json"
+  },
+  "feeClaimer": "",
+  "leftoverReceiver": "",
+  "poolCreator": "",
+  "existingConfig": "",
+  "enableFirstSwapWithMinFee": true,
+  "firstBuy": {
+    "enabled": true,
+    "quoteAmountIn": 0.01,
+    "minimumAmountOut": "1"
+  },
+  "payerKeypairFile": "./keys/payer.json",
+  "configKeypairFile": "./keys/config.json",
+  "baseMintKeypairFile": "./keys/base-mint.json"
+}

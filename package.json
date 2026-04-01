@@ -1,0 +1,40 @@
+{
+  "name": "meteora-dbc-bundler",
+  "version": "1.0.0",
+  "description": "Build Meteora Dynamic Bonding Curve txs: pool setup + first swap (multi-ix)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "example:build": "tsx src/example-build-only.ts",
+    "launch": "tsx src/launch.ts",
+    "sell": "tsx src/sell.ts",
+    "devnet:setup": "tsx scripts/devnet-setup.ts",
+    "devnet:setup:force": "tsx scripts/devnet-setup.ts --force",
+    "devnet:fund": "tsx scripts/devnet-fund.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "meteora",
+    "dbc",
+    "solana"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@meteora-ag/dynamic-bonding-curve-sdk": "^1.5.7",
+    "@solana/spl-token": "^0.4.14",
+    "@solana/web3.js": "^1.98.4",
+    "bn.js": "^5.2.3",
+    "bs58": "^6.0.0",
+    "dotenv": "^17.3.1"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.2.0",
+    "@types/bs58": "^4.0.4",
+    "@types/node": "^25.5.0",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.2"
+  }
+}

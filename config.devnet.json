@@ -1,0 +1,20 @@
+{
+  "launchMode": "two_step_first_buy",
+  "rpcUrl": "https://api.devnet.solana.com",
+  "commitment": "confirmed",
+  "quoteMint": "So11111111111111111111111111111111111111112",
+  "token": {
+    "name": "DevnetDBC",
+    "symbol": "DDBC",
+    "uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/So11111111111111111111111111111111111111112/logo.png"
+  },
+  "enableFirstSwapWithMinFee": true,
+  "firstBuy": {
+    "enabled": true,
+    "quoteAmountIn": 0.05,
+    "minimumAmountOut": "1"
+  },
+  "payerKeypairFile": "./keys/payer.json",
+  "configKeypairFile": "./keys/config.json",
+  "baseMintKeypairFile": "./keys/base-mint.json"
+}
