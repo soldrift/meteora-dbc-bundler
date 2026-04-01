@@ -93,10 +93,18 @@ export async function prepareTransaction(
   commitment?: Commitment
 ): Promise<{ blockhash: string; lastValidBlockHeight: number }> {
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash(commitment);
-  tx.recentBlockhash = blockhash;
-  tx.lastValidBlockHeight = lastValidBlockHeight;
-  tx.feePayer = feePayer;
+  assignBlockhashToTransaction(tx, { blockhash, lastValidBlockHeight, feePayer });
   return { blockhash, lastValidBlockHeight };
+}
+
+/** Use one shared blockhash for every tx in a Jito bundle (fetch once, apply to each legacy tx). */
+export function assignBlockhashToTransaction(
+  tx: Transaction,
+  info: { blockhash: string; lastValidBlockHeight: number; feePayer: PublicKey }
+): void {
+  tx.recentBlockhash = info.blockhash;
+  tx.lastValidBlockHeight = info.lastValidBlockHeight;
+  tx.feePayer = info.feePayer;
 }
 
 export type FirstBuyQuoteAmount = Omit<FirstBuyParams, 'buyAmount'> & {
@@ -255,6 +263,79 @@ export async function buildSellBaseForQuoteTx(
     owner: params.owner,
     pool: params.pool,
     swapBaseForQuote: true,
+    referralTokenAccount: params.referralTokenAccount ?? null,
+    payer: params.payer ?? params.owner,
+    swapMode: SwapMode.ExactIn,
+    amountIn,
+    minimumAmountOut,
+  });
+}
+
+export type BuyQuoteForBaseParams = {
+  pool: PublicKey;
+  /** Wallet paying quote (SOL/wSOL/USDC, etc.) and receiving base. */
+  owner: PublicKey;
+  /** Quote token amount in human units (mint decimals of pool quote mint). */
+  quoteAmountHuman: number;
+  slippageBps?: number;
+  referralTokenAccount?: PublicKey | null;
+  payer?: PublicKey;
+};
+
+/**
+ * Buy base with quote on an existing DBC pool (`swapBaseForQuote: false`).
+ * Uses `swap2` + `swapQuote2` (ExactIn).
+ */
+export async function buildBuyQuoteForBaseTx(
+  connection: Connection,
+  client: DynamicBondingCurveClient,
+  params: BuyQuoteForBaseParams
+): Promise<Transaction> {
+  const virtualPool = await client.state.getPool(params.pool);
+  if (!virtualPool) {
+    throw new Error(`Pool not found: ${params.pool.toBase58()}`);
+  }
+  const poolConfig = await client.state.getPoolConfig(virtualPool.config);
+  if (!poolConfig) {
+    throw new Error('Pool config not found');
+  }
+
+  const quoteAmountHuman = params.quoteAmountHuman;
+  if (!Number.isFinite(quoteAmountHuman) || quoteAmountHuman <= 0) {
+    throw new Error('quoteAmountHuman must be a positive number');
+  }
+
+  const amountIn = await prepareSwapAmountParam(
+    quoteAmountHuman,
+    poolConfig.quoteMint,
+    connection
+  );
+
+  const currentPoint = await getCurrentPoint(connection, poolConfig.activationType);
+  const eligible = inferEligibleForFirstSwapWithMinFee(virtualPool, poolConfig);
+  const slippageBps = params.slippageBps ?? 100;
+
+  const quote = client.pool.swapQuote2({
+    virtualPool,
+    config: poolConfig,
+    swapBaseForQuote: false,
+    hasReferral: false,
+    eligibleForFirstSwapWithMinFee: eligible,
+    currentPoint,
+    slippageBps,
+    swapMode: SwapMode.ExactIn,
+    amountIn,
+  });
+
+  const minimumAmountOut = quote.minimumAmountOut;
+  if (!minimumAmountOut) {
+    throw new Error('swapQuote2 (ExactIn) did not return minimumAmountOut');
+  }
+
+  return client.pool.swap2({
+    owner: params.owner,
+    pool: params.pool,
+    swapBaseForQuote: false,
     referralTokenAccount: params.referralTokenAccount ?? null,
     payer: params.payer ?? params.owner,
     swapMode: SwapMode.ExactIn,

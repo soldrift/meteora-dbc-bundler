@@ -1,0 +1,6 @@
+[
+  {
+    "keypairFile": "./keys/buyer-b.json",
+    "quoteAmountHuman": 0.01
+  }
+]

@@ -9,6 +9,7 @@
     "example:build": "tsx src/example-build-only.ts",
     "launch": "tsx src/launch.ts",
     "sell": "tsx src/sell.ts",
+    "bundle:buy": "tsx src/jito-bundle-buy.ts",
     "devnet:setup": "tsx scripts/devnet-setup.ts",
     "devnet:setup:force": "tsx scripts/devnet-setup.ts --force",
     "devnet:fund": "tsx scripts/devnet-fund.ts",
@@ -28,7 +29,8 @@
     "@solana/web3.js": "^1.98.4",
     "bn.js": "^5.2.3",
     "bs58": "^6.0.0",
-    "dotenv": "^17.3.1"
+    "dotenv": "^17.3.1",
+    "jito-ts": "^4.2.1"
   },
   "devDependencies": {
     "@types/bn.js": "^5.2.0",
