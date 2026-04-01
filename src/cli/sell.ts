@@ -1,30 +1,24 @@
 /**
- * Sell base → quote on an existing DBC pool (payer must hold base tokens).
- * By default sells the wallet's full base balance (from ATA). Set SELL_BASE_AMOUNT for a partial sell.
- * Env: DBC_POOL_ADDRESS, PAYER_KEYPAIR_FILE (or PAYER_SECRET_KEY), RPC_URL, DRY_RUN
+ * Sell base → quote on an existing DBC pool.
+ * Full balance: omit SELL_BASE_AMOUNT or set `all`. Partial: numeric SELL_BASE_AMOUNT.
  * Run: npm run sell
  */
 import { config as loadDotenv } from 'dotenv';
 import { resolve } from 'node:path';
 import { Connection, PublicKey } from '@solana/web3.js';
-import { loadKeypair } from './config/keypair.js';
+import { loadKeypair } from '../config/keypair.js';
 import {
   buildSellBaseForQuoteTx,
   createDbcClient,
   fetchOwnerBaseBalanceForPool,
   prepareTransaction,
   sendTransaction,
-} from './index.js';
-
-function envBool(name: string, fallback: boolean): boolean {
-  const v = process.env[name];
-  if (v === undefined || v === '') {
-    return fallback;
-  }
-  return !/^(0|false|no|off)$/i.test(v.trim());
-}
+} from '../index.js';
+import { envBool } from '../utils/env.js';
+import { exitIfHelp, HELP_SELL } from './cli-help.js';
 
 async function main() {
+  exitIfHelp(process.argv.slice(2), 'sell', HELP_SELL);
   const cwd = process.cwd();
   loadDotenv({ path: resolve(cwd, '.env') });
 

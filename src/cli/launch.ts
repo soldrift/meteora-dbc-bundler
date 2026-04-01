@@ -1,10 +1,10 @@
 /**
- * Load `.env` + optional JSON (see `.env.example` / `config.example.json`).
- * Run: npx tsx src/launch.ts
+ * DBC pool launch from `.env` + optional JSON (see repo `.env.example`).
+ * Run: npm run launch
  */
 import BN from 'bn.js';
 import { Connection, type Keypair } from '@solana/web3.js';
-import { loadLaunchConfig } from './config/launch-config.js';
+import { loadLaunchConfig } from '../config/launch-config.js';
 import {
   buildCreateConfigAndPoolTx,
   buildCreateConfigAndPoolWithFirstBuyTxs,
@@ -13,17 +13,12 @@ import {
   exampleCurveConfig,
   prepareTransaction,
   sendTransaction,
-} from './index.js';
-
-function dedupeSigners(signers: Keypair[]): Keypair[] {
-  const m = new Map<string, Keypair>();
-  for (const s of signers) {
-    m.set(s.publicKey.toBase58(), s);
-  }
-  return [...m.values()];
-}
+} from '../index.js';
+import { dedupeSigners } from '../utils/signers.js';
+import { exitIfHelp, HELP_LAUNCH } from './cli-help.js';
 
 async function main() {
+  exitIfHelp(process.argv.slice(2), 'launch', HELP_LAUNCH);
   const cfg = loadLaunchConfig();
   const connection = new Connection(cfg.rpcUrl, cfg.commitment);
   const client = createDbcClient(connection, cfg.commitment);
@@ -124,15 +119,20 @@ async function main() {
       throw new Error('pool_first_buy requires first buy (FIRST_BUY_ENABLED + FIRST_BUY_QUOTE_AMOUNT > 0)');
     }
 
-    const tx = await buildPoolSetupWithFirstBuyTx(connection, client, {
-      baseMint: baseMint.publicKey,
-      config: cfg.existingConfig,
-      name: cfg.token.name,
-      symbol: cfg.token.symbol,
-      uri: cfg.token.uri,
-      payer: payer.publicKey,
-      poolCreator: poolCreator.publicKey,
-    }, firstBuyPartial);
+    const tx = await buildPoolSetupWithFirstBuyTx(
+      connection,
+      client,
+      {
+        baseMint: baseMint.publicKey,
+        config: cfg.existingConfig,
+        name: cfg.token.name,
+        symbol: cfg.token.symbol,
+        uri: cfg.token.uri,
+        payer: payer.publicKey,
+        poolCreator: poolCreator.publicKey,
+      },
+      firstBuyPartial
+    );
 
     await prepareTransaction(connection, tx, payer.publicKey);
     const signers = dedupeSigners([payer, baseMint, poolCreator, buyerKp]);

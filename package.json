@@ -1,15 +1,15 @@
 {
   "name": "meteora-dbc-bundler",
   "version": "1.0.0",
-  "description": "Build Meteora Dynamic Bonding Curve txs: pool setup + first swap (multi-ix)",
+  "description": "Meteora DBC on Solana: launch (config/pool/first buy), sell, Jito multi-wallet bundles — CLI + TypeScript library with dry-run and devnet tooling",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc",
-    "example:build": "tsx src/example-build-only.ts",
-    "launch": "tsx src/launch.ts",
-    "sell": "tsx src/sell.ts",
-    "bundle:buy": "tsx src/jito-bundle-buy.ts",
+    "example:build": "tsx src/cli/example-build-only.ts",
+    "launch": "tsx src/cli/launch.ts",
+    "sell": "tsx src/cli/sell.ts",
+    "bundle:buy": "tsx src/cli/jito-bundle-buy.ts",
     "devnet:setup": "tsx scripts/devnet-setup.ts",
     "devnet:setup:force": "tsx scripts/devnet-setup.ts --force",
     "devnet:fund": "tsx scripts/devnet-fund.ts",
@@ -17,8 +17,13 @@
   },
   "keywords": [
     "meteora",
+    "dynamic-bonding-curve",
     "dbc",
-    "solana"
+    "solana",
+    "jito",
+    "bundler",
+    "launch",
+    "defi"
   ],
   "author": "",
   "license": "ISC",

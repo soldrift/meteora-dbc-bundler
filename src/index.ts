@@ -18,6 +18,10 @@ export {
   buildMultiWalletBuyBundleVersionedTxs,
   type BundleBuyLeg,
 } from './jito/multi-buy-bundle.js';
+export {
+  loadBundleBuyersFromJson,
+  type BundleBuyerJsonRow,
+} from './jito/load-bundle-buyers.js';
 export { legacyTransactionToVersioned } from './jito/legacy-to-versioned.js';
 export { exampleCurveConfig } from './curve-preset.js';
 export { WRAPPED_SOL_MINT } from './constants.js';

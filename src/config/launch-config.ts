@@ -4,6 +4,7 @@ import { config as loadDotenv } from 'dotenv';
 import { PublicKey } from '@solana/web3.js';
 import { loadKeypair } from './keypair.js';
 import type { Keypair } from '@solana/web3.js';
+import { envBool } from '../utils/env.js';
 
 export type LaunchMode = 'config_and_pool' | 'two_step_first_buy' | 'pool_first_buy';
 
@@ -81,14 +82,6 @@ function readJsonConfig(path: string): LaunchJsonFile {
     throw new Error(`DBC_CONFIG_JSON file not found: ${abs}`);
   }
   return JSON.parse(readFileSync(abs, 'utf8')) as LaunchJsonFile;
-}
-
-function envBool(name: string, fallback: boolean): boolean {
-  const v = process.env[name];
-  if (v === undefined || v === '') {
-    return fallback;
-  }
-  return !/^(0|false|no|off)$/i.test(v.trim());
 }
 
 function pickString(

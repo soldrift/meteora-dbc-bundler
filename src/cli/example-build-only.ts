@@ -1,8 +1,8 @@
 /**
- * Dry-run: builds transactions with throwaway keypairs (does not send).
- * Run: npx tsx src/example-build-only.ts
+ * Offline smoke test: random keypairs, no send. Run: npm run example:build
  */
-import { Keypair } from '@solana/web3.js';
+import { Keypair, Connection } from '@solana/web3.js';
+import BN from 'bn.js';
 import {
   buildCreateConfigAndPoolTx,
   buildCreateConfigAndPoolWithFirstBuyTxs,
@@ -11,13 +11,13 @@ import {
   exampleCurveConfig,
   prepareTransaction,
   WRAPPED_SOL_MINT,
-} from './index.js';
-import { Connection } from '@solana/web3.js';
-import BN from 'bn.js';
+} from '../index.js';
+import { exitIfHelp, HELP_EXAMPLE_BUILD } from './cli-help.js';
 
 const rpc = process.env.RPC_URL ?? 'https://api.devnet.solana.com';
 
 async function main() {
+  exitIfHelp(process.argv.slice(2), 'example:build', HELP_EXAMPLE_BUILD);
   const connection = new Connection(rpc, 'confirmed');
   const client = createDbcClient(connection);
 
@@ -74,10 +74,7 @@ async function main() {
       }
     );
     await prepareTransaction(connection, poolWithBuy, payer.publicKey);
-    console.log(
-      'createPoolWithFirstBuy: instructions=',
-      poolWithBuy.instructions.length
-    );
+    console.log('createPoolWithFirstBuy: instructions=', poolWithBuy.instructions.length);
   } catch (e) {
     console.log(
       'createPoolWithFirstBuy skipped (needs existing on-chain config):',

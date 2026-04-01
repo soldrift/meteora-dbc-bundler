@@ -1,63 +1,20 @@
 /**
- * Multi-wallet DBC buys in one Jito bundle (mainnet-style block engine).
- *
- * Env:
- *   RPC_URL, DBC_POOL_ADDRESS, JITO_BLOCK_ENGINE_URL (e.g. mainnet.block-engine.jito.wtf:443)
- *   BUNDLE_BUYERS_JSON — path to JSON: [{ "keypairFile": "./keys/b1.json", "quoteAmountHuman": 0.01 }, ...]
- *   TIP_PAYER_KEYPAIR_FILE (or TIP_PAYER_SECRET_KEY) — funds Jito tip
- *   JITO_TIP_LAMPORTS (default 10000)
- *   BUNDLE_SLIPPAGE_BPS (default 300)
- *   DRY_RUN=true — print legs only, no gRPC
- *
- * Jito is aimed at mainnet; devnet support is limited. Legal / ToS are your responsibility.
+ * Multi-wallet DBC buys in one Jito bundle (mainnet-oriented block engine).
+ * Run: npm run bundle:buy
  */
-import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { config as loadDotenv } from 'dotenv';
 import { bundle, searcher } from 'jito-ts';
 import { Connection, PublicKey } from '@solana/web3.js';
-import { loadKeypair } from './config/keypair.js';
-import { createDbcClient } from './bundler.js';
-import {
-  buildMultiWalletBuyBundleVersionedTxs,
-  type BundleBuyLeg,
-} from './jito/multi-buy-bundle.js';
-
-type BuyerJson = { keypairFile?: string; secretKey?: string; quoteAmountHuman: number };
-
-function envBool(name: string, fallback: boolean): boolean {
-  const v = process.env[name];
-  if (v === undefined || v === '') {
-    return fallback;
-  }
-  return !/^(0|false|no|off)$/i.test(v.trim());
-}
-
-function loadBuyersJson(path: string, cwd: string): BundleBuyLeg[] {
-  const abs = resolve(cwd, path);
-  if (!existsSync(abs)) {
-    throw new Error(`BUNDLE_BUYERS_JSON not found: ${abs}`);
-  }
-  const rows = JSON.parse(readFileSync(abs, 'utf8')) as BuyerJson[];
-  if (!Array.isArray(rows) || rows.length === 0) {
-    throw new Error('BUNDLE_BUYERS_JSON must be a non-empty array');
-  }
-  return rows.map((row, i) => {
-    const q = row.quoteAmountHuman;
-    if (typeof q !== 'number' || !Number.isFinite(q) || q <= 0) {
-      throw new Error(`Invalid quoteAmountHuman at index ${i}`);
-    }
-    const f = row.keypairFile?.trim();
-    const s = row.secretKey?.trim();
-    if (!f && !s) {
-      throw new Error(`Buyer ${i}: set keypairFile or secretKey`);
-    }
-    const kp = f ? loadKeypair(f, cwd) : loadKeypair(s!, cwd);
-    return { keypair: kp, quoteAmountHuman: q };
-  });
-}
+import { loadKeypair } from '../config/keypair.js';
+import { createDbcClient } from '../bundler.js';
+import { buildMultiWalletBuyBundleVersionedTxs } from '../jito/multi-buy-bundle.js';
+import { loadBundleBuyersFromJson } from '../jito/load-bundle-buyers.js';
+import { envBool } from '../utils/env.js';
+import { exitIfHelp, HELP_BUNDLE_BUY } from './cli-help.js';
 
 async function main() {
+  exitIfHelp(process.argv.slice(2), 'bundle:buy', HELP_BUNDLE_BUY);
   const cwd = process.cwd();
   loadDotenv({ path: resolve(cwd, '.env') });
 
@@ -90,7 +47,7 @@ async function main() {
   const commitment = (process.env.COMMITMENT?.trim() || 'confirmed') as 'processed' | 'confirmed' | 'finalized';
   const dryRun = envBool('DRY_RUN', true);
 
-  const legs = loadBuyersJson(buyersPath, cwd);
+  const legs = loadBundleBuyersFromJson(buyersPath, cwd);
   const connection = new Connection(rpcUrl, commitment);
   const client = createDbcClient(connection, commitment);
   const pool = new PublicKey(poolStr);

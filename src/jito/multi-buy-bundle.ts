@@ -1,15 +1,13 @@
-import type { Connection, Commitment, Keypair, PublicKey, VersionedTransaction } from '@solana/web3.js';
+import type { Connection, Commitment, PublicKey, VersionedTransaction } from '@solana/web3.js';
 import {
   assignBlockhashToTransaction,
   buildBuyQuoteForBaseTx,
   createDbcClient,
 } from '../bundler.js';
 import { legacyTransactionToVersioned } from './legacy-to-versioned.js';
+import type { BundleBuyLeg } from './load-bundle-buyers.js';
 
-export type BundleBuyLeg = {
-  keypair: Keypair;
-  quoteAmountHuman: number;
-};
+export type { BundleBuyLeg } from './load-bundle-buyers.js';
 
 type DbcClient = ReturnType<typeof createDbcClient>;
 
